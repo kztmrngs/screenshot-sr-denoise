@@ -161,3 +161,10 @@ Adam lr 1e-3, 218,000 steps, seed 0.
 ## License
 
 MIT. See `LICENSE`.
+
+## Development note
+
+These models were developed by kztmrngs in collaboration with Muse,
+Meta's AI assistant. Architecture design, training code, evaluation,
+and documentation were built together; training runs and final
+decisions were by the author.

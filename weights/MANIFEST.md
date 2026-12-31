@@ -1,4 +1,4 @@
-# Weights manifest (v1)
+# Weights manifest
 
 All files below are copies of the originals (byte-identical — SHA-256
 verified after copying). The `.pt` checkpoints contain **model weights
@@ -56,6 +56,29 @@ by up to **0.39** (uniform [0, 1] input) / **0.044** (smooth gradient
 input), while the `runs/full-a/` exports match to 4.8e-07. The top-level
 files are a stale export from an earlier checkpoint and were **not**
 used for this release. Only the `runs/full-a/` exports are published here.
+
+## abc48-h48 (2x super-resolution, 121,030 params)
+
+The `.pt` files contain model weights only (plain state_dict; no
+optimizer, scheduler, or RNG state).
+
+| File | Size (bytes) | SHA-256 |
+|---|---:|---|
+| `abc48-h48-bicubic.onnx` | 702,124 | `6cf8eb325bf5bf41e836f247537eacb4d094746f399dc191a46f4b4acd8c77dd` |
+| `abc48-h48-bicubic.pt` | 498,174 | `6d4a8d9cac66ccd948d049e24a6722dde03db918e8e6b6c8c571f398b8253b6e` |
+| `abc48-h48-kernel.onnx` | 702,124 | `93af516a94f51479e0cb38a39cc564ac6611c28e2c456caa534a712145f59af7` |
+| `abc48-h48-kernel.pt` | 498,063 | `2ba303e1e07b2a1a70597ecf7335ccb8a5789b6875a133d2038b3cda762c7acf` |
+
+* `abc48-h48-bicubic`: 200k-step final checkpoint, bicubic-downscale
+  training only. Mixed32 (UI20 + MC12, centre-512) 38.2384 dB.
+* `abc48-h48-kernel`: fine-tuned from the bicubic specialist for 20k
+  steps with randomized downscale kernels (bicubic 0.50 / bilinear
+  0.25 / Lanczos 0.15 / box 0.10), final checkpoint. Mixed32
+  37.7617 dB on bicubic inputs; per-kernel numbers in README.md.
+* ONNX exports: opset 17, dynamic H/W, input `input` -> output
+  `output`, float32 RGB in [0, 1]. ONNX vs PyTorch max abs diff
+  7.7e-07 (kernel variant, 37x53 input). `models.py` `Abc48H48`
+  loads both `.pt` files with `strict=True` (121,030 params).
 
 ## Distribution
 

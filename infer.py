@@ -7,6 +7,14 @@ Super-resolution (2x)::
     python infer.py --task sr --model weights/df48-mix.onnx \\
         --input screenshot.png --output screenshot_2x.png
 
+    # abc48-h48 (121K params): pick the weights by how the LR input was
+    # downscaled -- bicubic specialist if you know it was bicubic,
+    # kernel-robust variant if you don't (see README.md)
+    python infer.py --task sr --model weights/abc48-h48-bicubic.onnx \\
+        --input screenshot.png --output screenshot_2x.png
+    python infer.py --task sr --model weights/abc48-h48-kernel.onnx \\
+        --input screenshot.png --output screenshot_2x.png
+
 JPEG denoise (same size out)::
 
     python infer.py --task denoise --model weights/gf32-denoise.onnx \\
@@ -19,8 +27,11 @@ Notes
   as-is. The model was trained on JPEG qualities 45-95 only, so values
   outside that range print a warning (inference still runs).
 * SR input is used as-is; it is NOT re-compressed as JPEG, and no
-  pre-denoising is applied. If the input is a JPEG screenshot, run the
-  denoise task first and feed its output to the SR task.
+  pre-denoising is applied. For abc48-h48 the downscale kernel matters:
+  the bicubic specialist drops sharply on bilinear/box-downscaled input,
+  while the kernel variant trades ~0.5 dB on bicubic inputs for much
+  flatter behavior across kernels (numbers in README.md). If the input
+  is a JPEG screenshot, run the denoise task first and feed its output to the SR task.
 * ``--tile`` runs tiled inference for large images (tile size is in input
   pixels, e.g. ``--tile 256``). Tiles overlap by ``--overlap`` input pixels
   (default 16) and are feather-blended in output space, following the
